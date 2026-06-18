@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  # Container chạy NestJS (Back-end)
+  backend_app:
+    build: .
+    container_name: wedding-be-app
+    # Nếu NestJS chạy ở cổng 3000 (hoặc 8080 tuỳ code của bạn)
+    # Ở đây không cần map ports ra ngoài nếu Nginx đã đứng chắn phía trước, 
+    # nhưng map ra để dễ debug.
+    ports:
+      - "3000:3000" 
+    env_file:
+      - .env
+
+  # Container chạy Nginx làm Reverse Proxy
+  backend_nginx:
+    image: nginx:alpine
+    container_name: wedding-be-nginx
+    ports:
+      - "8080:80" # Map cổng 8080 ở ngoài vào cổng 80 của Nginx (nếu cổng 80 đã dùng cho FE)
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - backend_app
